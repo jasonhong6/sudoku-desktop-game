@@ -4,11 +4,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.io.TempDir;
 import sudoku.dao.factories.SudokuBoardDaoFactory;
 import sudoku.dao.interfaces.Dao;
+import sudoku.dao.models.FileSudokuBoardDao;
 import sudoku.model.exceptions.FillingBoardSudokuException;
 import sudoku.model.models.SudokuBoard;
 import sudoku.model.solver.BacktrackingSudokuSolver;
@@ -67,7 +72,19 @@ public class FileSudokuBoardDaoTest {
         } catch (Exception e) {
             Assertions.fail();
         }
+    }
 
+    // Typical case for names() method.
+    @Test
+    void namesHappyPath(@TempDir Path tempDir) throws Exception {
+        Files.createFile(tempDir.resolve("file1.txt"));
+        Files.createFile(tempDir.resolve("file2.txt"));
+
+        try (FileSudokuBoardDao fileSudokuBoardDao = new FileSudokuBoardDao(tempDir.toString())) {
+            List<String> fileNames = fileSudokuBoardDao.names();
+            assertTrue(fileNames.contains("file1.txt"));
+            assertTrue(fileNames.contains("file2.txt"));
+        }
     }
 
 }
